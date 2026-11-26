@@ -130,7 +130,10 @@ export function useCatalogSearch(options = {}) {
               let itemSource = item.source
               if (!itemSource || typeof itemSource !== 'object') {
                 itemSource = {
-                  code: typeof itemSource === 'string' && itemSource.trim() !== '' ? itemSource : sourceCode,
+                  code:
+                    typeof itemSource === 'string' && itemSource.trim() !== ''
+                      ? itemSource
+                      : sourceCode,
                   ...(sourceName ? { name: sourceName } : {}),
                 }
               } else {

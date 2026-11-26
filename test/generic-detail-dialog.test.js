@@ -130,7 +130,10 @@ describe('Multi-Domain Dummy Catalog Dataset for Generic Detail Testing', () => 
       assert.ok(prod.image.url, `Product ${prod.id} must have Image URL`)
       assert.equal(prod.availability, 'available')
       assert.ok(prod.provider.name, `Product ${prod.id} must have provider name`)
-      assert.ok(prod.provider.location.address, `Product ${prod.id} must have provider location address`)
+      assert.ok(
+        prod.provider.location.address,
+        `Product ${prod.id} must have provider location address`,
+      )
       assert.ok(prod.provider.contact.phone, `Product ${prod.id} must have provider contact phone`)
       assert.ok(prod.source.code, `Product ${prod.id} must have source code`)
       assert.equal(prod.is_simulation, true, `Product ${prod.id} must be marked as simulation`)
@@ -226,7 +229,10 @@ describe('Multi-Domain Dummy Catalog Dataset for Generic Detail Testing', () => 
       const laundry2 = catalogDummyProducts.find((p) => p.id === 'sim-laundry-2')
       assert.ok(laundry2)
       assert.equal(laundry2.category, 'Laundry')
-      assert.equal(typeof laundry2.attributes.spesifikasi_treatment.estimasi_pengerjaan_hari, 'number')
+      assert.equal(
+        typeof laundry2.attributes.spesifikasi_treatment.estimasi_pengerjaan_hari,
+        'number',
+      )
       assert.equal(laundry2.attributes.spesifikasi_treatment.formula_pembersih_organik, true)
       assert.ok(Array.isArray(laundry2.attributes.material_yang_didukung))
 
@@ -278,7 +284,10 @@ describe('Multi-Domain Dummy Catalog Dataset for Generic Detail Testing', () => 
       assert.equal(mobil.attributes.hasil_inspeksi_160_titik.mesin_kering_bebas_rembesan_oli, true)
       assert.equal(mobil.attributes.hasil_inspeksi_160_titik.struktur_rangka_bebas_benturan, true)
       assert.equal(mobil.attributes.hasil_inspeksi_160_titik.bebas_indikasi_terendam_banjir, true)
-      assert.equal(typeof mobil.attributes.hasil_inspeksi_160_titik.ketebalan_ban_depan_belakang_persen, 'number')
+      assert.equal(
+        typeof mobil.attributes.hasil_inspeksi_160_titik.ketebalan_ban_depan_belakang_persen,
+        'number',
+      )
 
       assert.ok(Array.isArray(mobil.attributes.fitur_dan_aksesoris))
     })

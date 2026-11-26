@@ -47,7 +47,12 @@
             {{ example }}
           </button>
         </div>
-        <div v-if="hasSearched || isSearching" class="search-progressive" role="status" aria-live="polite">
+        <div
+          v-if="hasSearched || isSearching"
+          class="search-progressive"
+          role="status"
+          aria-live="polite"
+        >
           <div v-if="isSearching" class="search-progressive__loading">
             <q-spinner-dots size="1.2rem" color="secondary" />
             <span>Mencari secara bertahap dari seluruh sumber...</span>

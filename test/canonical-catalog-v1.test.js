@@ -320,7 +320,11 @@ test('Canonical Catalog v1: enriches item source.name when item only has source.
     assert.equal(search.searchResults.value.length, 1)
     const item = search.searchResults.value[0]
     assert.equal(item.source.code, 'larissama')
-    assert.equal(item.source.name, 'Larissama F&B', 'Item source.name must be enriched from parent event')
+    assert.equal(
+      item.source.name,
+      'Larissama F&B',
+      'Item source.name must be enriched from parent event',
+    )
   } finally {
     stream.close()
     globalThis.fetch = originalFetch

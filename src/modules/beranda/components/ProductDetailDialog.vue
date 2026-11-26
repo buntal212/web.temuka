@@ -59,7 +59,9 @@
               <span
                 v-if="displayAvailability"
                 class="dialog-card__avail-badge"
-                :class="isAvailable ? 'dialog-card__avail-badge--yes' : 'dialog-card__avail-badge--no'"
+                :class="
+                  isAvailable ? 'dialog-card__avail-badge--yes' : 'dialog-card__avail-badge--no'
+                "
               >
                 <q-icon :name="isAvailable ? 'check_circle' : 'remove_circle'" size="0.9rem" />
                 {{ displayAvailability }}
@@ -88,7 +90,9 @@
                 <q-icon name="storefront" size="1.3rem" aria-hidden="true" />
               </div>
               <div class="dialog-card__provider-meta">
-                <h3 id="provider-title" class="dialog-card__provider-name">{{ displayProvider }}</h3>
+                <h3 id="provider-title" class="dialog-card__provider-name">
+                  {{ displayProvider }}
+                </h3>
                 <span class="dialog-card__provider-source">{{ displaySourceBadge }}</span>
               </div>
             </div>
@@ -117,7 +121,8 @@
                 Spesifikasi & Informasi Produk
               </h3>
               <p class="dialog-card__section-subtitle">
-                Atribut di bawah ini diolah secara dinamis dari data katalog tanpa renderer spesifik aplikasi sumber.
+                Atribut di bawah ini diolah secara dinamis dari data katalog tanpa renderer spesifik
+                aplikasi sumber.
               </p>
             </header>
 
@@ -129,7 +134,10 @@
             <q-icon name="info" size="1.2rem" />
             <div class="dialog-card__sim-text">
               <strong>Data Demonstrasi Pengujian</strong>
-              <p>Produk ini ditampilkan untuk memvalidasi tampilan universal dan renderer atribut generik.</p>
+              <p>
+                Produk ini ditampilkan untuk memvalidasi tampilan universal dan renderer atribut
+                generik.
+              </p>
             </div>
           </div>
         </div>

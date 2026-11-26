@@ -406,7 +406,11 @@ test('Deduplication: items with same ID but different source codes are both pres
     })
     await delay(10)
 
-    assert.equal(search.searchResults.value.length, 2, 'Cross-source same ID must both be displayed')
+    assert.equal(
+      search.searchResults.value.length,
+      2,
+      'Cross-source same ID must both be displayed',
+    )
     assert.equal(search.searchResults.value[0].name, 'Paket Hemat Makan')
     assert.equal(search.searchResults.value[0].source.code, 'larissama')
     assert.equal(search.searchResults.value[1].name, 'Paket Cuci Kiloan')
@@ -575,7 +579,11 @@ test('Error Handling: hasPartialFailure is true when some sources completed and 
 
     assert.equal(search.isSearching.value, false)
     assert.equal(search.searchResults.value.length, 1)
-    assert.equal(search.isAllFailed.value, false, 'Must not be marked all-failed when some succeeded')
+    assert.equal(
+      search.isAllFailed.value,
+      false,
+      'Must not be marked all-failed when some succeeded',
+    )
     assert.equal(search.hasPartialFailure.value, true)
   } finally {
     stream.close()

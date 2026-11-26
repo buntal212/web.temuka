@@ -28,9 +28,7 @@ export function humanizeKey(key) {
     .split(/\s+/)
     .filter(Boolean)
 
-  return words
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-    .join(' ')
+  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ')
 }
 
 /**

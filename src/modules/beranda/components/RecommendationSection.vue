@@ -57,7 +57,10 @@
     <div v-else-if="isAllFailed && !items.length" class="recommendation-error" role="alert">
       <q-icon name="report_problem" size="2.5rem" color="negative" aria-hidden="true" />
       <h3>Layanan Sumber Mengalami Gangguan</h3>
-      <p>Seluruh aplikasi sumber saat ini tidak dapat merespon pencarian. Silakan coba beberapa saat lagi.</p>
+      <p>
+        Seluruh aplikasi sumber saat ini tidak dapat merespon pencarian. Silakan coba beberapa saat
+        lagi.
+      </p>
       <q-btn
         color="primary"
         unelevated
@@ -73,7 +76,9 @@
       <!-- Partial failure notice -->
       <div v-if="hasPartialFailure" class="recommendation-notice" role="alert">
         <q-icon name="warning_amber" size="1.25rem" />
-        <span>Sebagian sumber mengalami gangguan. Menampilkan hasil dari sumber yang berhasil.</span>
+        <span
+          >Sebagian sumber mengalami gangguan. Menampilkan hasil dari sumber yang berhasil.</span
+        >
       </div>
 
       <div class="recommendation-grid">

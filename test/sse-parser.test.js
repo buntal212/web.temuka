@@ -119,9 +119,7 @@ test('consumeSseStream correctly flushes remaining event when stream ends withou
 })
 
 test('consumeSseStream handles malformed JSON without crashing, falling back to raw data', async () => {
-  const chunks = [
-    'event: custom_warning\ndata: { malformed json syntax here\n\n',
-  ]
+  const chunks = ['event: custom_warning\ndata: { malformed json syntax here\n\n']
 
   const events = []
   await consumeSseStream(createMockReader(chunks), (event, data) => {

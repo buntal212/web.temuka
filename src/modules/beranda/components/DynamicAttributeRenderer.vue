@@ -28,11 +28,7 @@
 
     <!-- 2. Array of Primitives (Strings/Numbers/Booleans) -->
     <div v-else-if="classification === 'array-primitive'" class="dyn-attr__chips">
-      <span
-        v-for="(item, idx) in cleanArray(data)"
-        :key="idx"
-        class="dyn-attr__chip"
-      >
+      <span v-for="(item, idx) in cleanArray(data)" :key="idx" class="dyn-attr__chip">
         <template v-if="typeof item === 'boolean'">
           <q-icon :name="item ? 'check' : 'close'" size="0.85rem" aria-hidden="true" />
           {{ item ? 'Ya' : 'Tidak' }}
@@ -48,17 +44,9 @@
 
     <!-- 3. Array of Objects (e.g. list of toppings, variations) -->
     <div v-else-if="classification === 'array-object'" class="dyn-attr__subcards">
-      <div
-        v-for="(elem, idx) in cleanArray(data)"
-        :key="idx"
-        class="dyn-attr__subcard"
-      >
+      <div v-for="(elem, idx) in cleanArray(data)" :key="idx" class="dyn-attr__subcard">
         <div class="dyn-attr__subcard-badge">#{{ idx + 1 }}</div>
-        <DynamicAttributeRenderer
-          :data="elem"
-          :depth="depth + 1"
-          :max-depth="maxDepth"
-        />
+        <DynamicAttributeRenderer :data="elem" :depth="depth + 1" :max-depth="maxDepth" />
       </div>
     </div>
 
@@ -66,11 +54,7 @@
     <template v-else-if="classification === 'object'">
       <!-- Top Level (depth === 0): Section Groups -->
       <div v-if="depth === 0" class="dyn-attr__root-groups">
-        <section
-          v-for="[key, val] in cleanEntries(data)"
-          :key="key"
-          class="dyn-attr__group"
-        >
+        <section v-for="[key, val] in cleanEntries(data)" :key="key" class="dyn-attr__group">
           <header class="dyn-attr__group-header">
             <span class="dyn-attr__group-dot" aria-hidden="true"></span>
             <h4 class="dyn-attr__group-title">{{ humanizeKey(key) }}</h4>
@@ -92,7 +76,11 @@
           v-for="[key, val] in cleanEntries(data)"
           :key="key"
           class="dyn-attr__row"
-          :class="{ 'dyn-attr__row--block': classifyAttributeValue(val) === 'object' || classifyAttributeValue(val) === 'array-object' }"
+          :class="{
+            'dyn-attr__row--block':
+              classifyAttributeValue(val) === 'object' ||
+              classifyAttributeValue(val) === 'array-object',
+          }"
         >
           <dt class="dyn-attr__dt">{{ humanizeKey(key) }}</dt>
           <dd class="dyn-attr__dd">

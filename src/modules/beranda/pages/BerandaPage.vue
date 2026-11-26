@@ -43,10 +43,7 @@
       />
       <PromoSection />
 
-      <ProductDetailDialog
-        v-model="isDetailOpen"
-        :item="selectedProduct"
-      />
+      <ProductDetailDialog v-model="isDetailOpen" :item="selectedProduct" />
     </main>
 
     <AppFooter />
@@ -69,7 +66,12 @@ import PromoSection from 'src/modules/beranda/components/PromoSection.vue'
 import ProductDetailDialog from 'src/modules/beranda/components/ProductDetailDialog.vue'
 import RecommendationSection from 'src/modules/beranda/components/RecommendationSection.vue'
 import { useCatalogSearch } from 'src/modules/beranda/composables/useCatalogSearch.js'
-import { benefits, categories, exploreCategories, recommendations } from 'src/modules/beranda/data/homepageMockData.js'
+import {
+  benefits,
+  categories,
+  exploreCategories,
+  recommendations,
+} from 'src/modules/beranda/data/homepageMockData.js'
 
 useMeta({
   title: 'Temuka — Temukan Apa yang Kamu Butuhkan',
