@@ -12,6 +12,8 @@ export const KNOWN_SOURCE_NAMES = {
   asset: 'Aset & Properti',
   aset: 'Aset & Properti',
   mock_aset: 'Aset & Properti',
+  retail: 'Retail Store',
+  otomotif: 'Otomotif & Kendaraan',
 }
 
 /**
