@@ -1,3 +1,5 @@
+import { catalogDummyProducts } from './catalogDummyData.js'
+
 export const categories = [
   {
     label: 'Kuliner',
@@ -48,6 +50,7 @@ export const categories = [
 ]
 
 export const recommendations = [
+  ...catalogDummyProducts,
   {
     id: 'demo-1',
     category: 'Kuliner',

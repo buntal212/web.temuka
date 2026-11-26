@@ -33,6 +33,7 @@
         :has-partial-failure="hasPartialFailure"
         @clear-filter="clearFilters"
         @retry="triggerSearchNow"
+        @select-item="openProductDetail"
       />
 
       <CategoryExplorer
@@ -41,6 +42,11 @@
         @select="selectCategory"
       />
       <PromoSection />
+
+      <ProductDetailDialog
+        v-model="isDetailOpen"
+        :item="selectedProduct"
+      />
     </main>
 
     <AppFooter />
@@ -60,6 +66,7 @@ import HeroSection from 'src/modules/beranda/components/HeroSection.vue'
 import MobileBottomNav from 'src/modules/beranda/components/MobileBottomNav.vue'
 import MobileHeader from 'src/modules/beranda/components/MobileHeader.vue'
 import PromoSection from 'src/modules/beranda/components/PromoSection.vue'
+import ProductDetailDialog from 'src/modules/beranda/components/ProductDetailDialog.vue'
 import RecommendationSection from 'src/modules/beranda/components/RecommendationSection.vue'
 import { useCatalogSearch } from 'src/modules/beranda/composables/useCatalogSearch.js'
 import { benefits, categories, exploreCategories, recommendations } from 'src/modules/beranda/data/homepageMockData.js'
@@ -93,6 +100,13 @@ const {
 } = useCatalogSearch()
 
 const selectedCategory = ref('')
+const selectedProduct = ref(null)
+const isDetailOpen = ref(false)
+
+function openProductDetail(item) {
+  selectedProduct.value = item
+  isDetailOpen.value = true
+}
 
 const hasFilter = computed(() => hasSearched.value || Boolean(selectedCategory.value))
 

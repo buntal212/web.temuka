@@ -81,6 +81,7 @@
           v-for="(item, idx) in items"
           :key="item.id || idx"
           :item="item"
+          @select="$emit('select-item', $event)"
         />
       </div>
     </div>
@@ -108,7 +109,7 @@ defineProps({
   hasPartialFailure: { type: Boolean, default: false },
 })
 
-defineEmits(['clear-filter', 'retry'])
+defineEmits(['clear-filter', 'retry', 'select-item'])
 </script>
 
 <style scoped lang="scss">

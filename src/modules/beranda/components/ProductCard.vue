@@ -1,5 +1,13 @@
 <template>
-  <article class="product-card">
+  <article
+    class="product-card"
+    tabindex="0"
+    role="button"
+    :aria-label="'Lihat detail ' + displayName"
+    @click="$emit('select', props.item)"
+    @keydown.enter="$emit('select', props.item)"
+    @keydown.space.prevent="$emit('select', props.item)"
+  >
     <div class="product-card__image image-frame">
       <q-img
         v-if="displayImageUrl"
@@ -26,6 +34,7 @@
         icon="favorite_border"
         aria-label="Favorit belum tersedia"
         disable
+        @click.stop
       >
         <q-tooltip>Fitur favorit belum tersedia.</q-tooltip>
       </q-btn>
@@ -55,6 +64,7 @@ import { computed } from 'vue'
 import { resolveSourceName } from 'src/shared/utils/source-helpers.js'
 
 const props = defineProps({ item: { type: Object, required: true } })
+defineEmits(['select'])
 
 const displayName = computed(() => props.item.name || props.item.offer?.name || 'Tanpa Nama')
 
@@ -161,6 +171,22 @@ const displayBadge = computed(() => {
   border-radius: var(--temuka-radius-card);
   background: var(--temuka-surface);
   box-shadow: 0 0.4rem 1.5rem rgb(32 58 54 / 5%);
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba(17, 105, 94, 0.35);
+    box-shadow: 0 0.75rem 2rem rgb(32 58 54 / 12%);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--temuka-focus);
+    outline-offset: 3px;
+  }
 }
 
 .product-card__image {
