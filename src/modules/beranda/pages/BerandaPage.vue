@@ -27,12 +27,14 @@
         :has-filter="hasFilter"
         :filter-description="filterDescription"
         :is-searching="isSearching"
+        :is-discovery-loading="isDiscoveryLoading"
         :has-searched="hasSearched"
         :search-error="searchError"
+        :discovery-error="discoveryError"
         :is-all-failed="isAllFailed"
-        :has-partial-failure="hasPartialFailure"
+        :has-partial-failure="hasPartialFailure || isDiscoveryPartial"
         @clear-filter="clearFilters"
-        @retry="triggerSearchNow"
+        @retry="handleRetry"
         @select-item="openProductDetail"
       />
 
@@ -52,7 +54,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useMeta } from 'quasar'
 import AppFooter from 'src/modules/beranda/components/AppFooter.vue'
 import BenefitSection from 'src/modules/beranda/components/BenefitSection.vue'
@@ -66,6 +68,7 @@ import PromoSection from 'src/modules/beranda/components/PromoSection.vue'
 import ProductDetailDialog from 'src/modules/beranda/components/ProductDetailDialog.vue'
 import RecommendationSection from 'src/modules/beranda/components/RecommendationSection.vue'
 import { useCatalogSearch } from 'src/modules/beranda/composables/useCatalogSearch.js'
+import { useCatalogDiscovery } from 'src/modules/beranda/composables/useCatalogDiscovery.js'
 import {
   benefits,
   categories,
@@ -101,6 +104,23 @@ const {
   triggerSearchNow,
 } = useCatalogSearch()
 
+const {
+  featuredItems,
+  latestItems,
+  isLoading: isDiscoveryLoading,
+  discoveryError,
+  isPartial: isDiscoveryPartial,
+  fetchDiscovery,
+} = useCatalogDiscovery()
+
+const isExplicitDemo = Boolean(import.meta.env?.VITE_ENABLE_DEMO_DATA === 'true')
+
+onMounted(() => {
+  if (!isExplicitDemo) {
+    fetchDiscovery()
+  }
+})
+
 const selectedCategory = ref('')
 const selectedProduct = ref(null)
 const isDetailOpen = ref(false)
@@ -120,7 +140,20 @@ const filterDescription = computed(() => {
   if (selectedCategory.value) {
     parts.push(`kategori ${selectedCategory.value}`)
   }
-  return parts.join(' · ') || 'semua contoh'
+  return parts.join(' · ') || 'semua penawaran'
+})
+
+const discoveryCombined = computed(() => {
+  const map = new Map()
+  for (const it of featuredItems.value) {
+    const key = (it.source?.code || 'src') + ':' + it.id
+    if (!map.has(key)) map.set(key, it)
+  }
+  for (const it of latestItems.value) {
+    const key = (it.source?.code || 'src') + ':' + it.id
+    if (!map.has(key)) map.set(key, it)
+  }
+  return Array.from(map.values())
 })
 
 const displayItems = computed(() => {
@@ -129,13 +162,15 @@ const displayItems = computed(() => {
     return searchResults.value
   }
 
+  // Base items: either explicit demo mock or live discovery items
+  const baseItems = isExplicitDemo ? recommendations : discoveryCombined.value
+
   // If category is filtered
   if (selectedCategory.value) {
-    return recommendations.filter((item) => item.category === selectedCategory.value)
+    return baseItems.filter((item) => item.category === selectedCategory.value)
   }
 
-  // Default to initial recommendations
-  return recommendations
+  return baseItems
 })
 
 function selectCategory(category) {
@@ -146,6 +181,14 @@ function selectCategory(category) {
 function clearFilters() {
   searchTerm.value = ''
   selectedCategory.value = ''
+}
+
+function handleRetry() {
+  if (hasSearched.value && searchTerm.value.trim()) {
+    triggerSearchNow()
+  } else {
+    fetchDiscovery()
+  }
 }
 </script>
 

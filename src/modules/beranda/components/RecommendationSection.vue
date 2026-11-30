@@ -14,7 +14,7 @@
           {{
             hasSearched
               ? 'Hasil pencarian dihimpun secara bertahap dari berbagai aplikasi sumber Udumbara.'
-              : 'Ini adalah data demonstrasi untuk memperlihatkan tampilan Temuka, bukan daftar penawaran nyata.'
+              : 'Katalog penawaran terpadu dari seluruh mitra dan aplikasi sumber Udumbara.'
           }}
         </p>
       </div>
@@ -32,23 +32,37 @@
       Filter aktif: <strong>{{ filterDescription }}</strong>
     </p>
 
-    <!-- Loading state when searching and no items yet -->
-    <div v-if="isSearching && !items.length" class="recommendation-empty" role="status">
+    <!-- Loading state when searching or fetching initial discovery and no items yet -->
+    <div
+      v-if="(isSearching || isDiscoveryLoading) && !items.length"
+      class="recommendation-empty"
+      role="status"
+    >
       <q-spinner-dots size="2.5rem" color="primary" />
-      <p>Sedang mencari dan mengumpulkan penawaran dari sumber-sumber terkait...</p>
+      <p>
+        {{
+          isSearching
+            ? 'Sedang mencari dan mengumpulkan penawaran dari sumber-sumber terkait...'
+            : 'Sedang menyiapkan katalog penawaran...'
+        }}
+      </p>
     </div>
 
     <!-- Connection error state (network or backend failure) -->
-    <div v-else-if="searchError && !items.length" class="recommendation-error" role="alert">
+    <div
+      v-else-if="(searchError || discoveryError) && !items.length"
+      class="recommendation-error"
+      role="alert"
+    >
       <q-icon name="cloud_off" size="2.5rem" color="negative" aria-hidden="true" />
       <h3>Gangguan Koneksi ke Server</h3>
-      <p>{{ searchError }}</p>
+      <p>{{ searchError || discoveryError }}</p>
       <q-btn
         color="primary"
         unelevated
         label="Coba Lagi"
         icon="refresh"
-        :disable="isSearching"
+        :disable="isSearching || isDiscoveryLoading"
         @click="$emit('retry')"
       />
     </div>
@@ -91,11 +105,17 @@
       </div>
     </div>
 
-    <!-- Empty Result State -->
+    <!-- Empty Result State: No Filter (Production Initial Empty State) -->
+    <div v-else-if="!hasFilter && !hasSearched" class="recommendation-empty" role="status">
+      <q-icon name="storefront" size="2.5rem" color="grey-6" aria-hidden="true" />
+      <p>Belum ada penawaran untuk ditampilkan saat ini.</p>
+    </div>
+
+    <!-- Empty Result State: With Active Search / Filter -->
     <div v-else class="recommendation-empty" role="status">
       <q-icon name="search_off" size="2rem" aria-hidden="true" />
       <p>Tidak ada hasil yang cocok dengan kata kunci atau kategori yang dicari.</p>
-      <q-btn flat color="secondary" label="Tampilkan semua contoh" @click="$emit('clear-filter')" />
+      <q-btn flat color="secondary" label="Hapus filter" @click="$emit('clear-filter')" />
     </div>
   </section>
 </template>
@@ -108,8 +128,10 @@ defineProps({
   hasFilter: { type: Boolean, default: false },
   filterDescription: { type: String, default: '' },
   isSearching: { type: Boolean, default: false },
+  isDiscoveryLoading: { type: Boolean, default: false },
   hasSearched: { type: Boolean, default: false },
   searchError: { type: String, default: null },
+  discoveryError: { type: String, default: null },
   isAllFailed: { type: Boolean, default: false },
   hasPartialFailure: { type: Boolean, default: false },
 })
