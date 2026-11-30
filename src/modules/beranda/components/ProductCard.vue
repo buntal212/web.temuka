@@ -48,16 +48,16 @@
         </div>
       </div>
       <div class="product-card__meta">
-        <span v-if="displayLocation || osmMapUrl" class="product-card__location-wrap">
+        <span v-if="displayLocation || mapUrl" class="product-card__location-wrap">
           <q-icon name="place" aria-hidden="true" />
           <span v-if="displayLocation">{{ displayLocation }}</span>
           <a
-            v-if="osmMapUrl"
-            :href="osmMapUrl"
+            v-if="mapUrl"
+            :href="mapUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="product-card__map-link"
-            aria-label="Buka di Peta (OpenStreetMap)"
+            aria-label="Buka di Peta (Google Maps)"
             @click.stop
           >
             (Peta)
@@ -74,7 +74,7 @@
 <script setup>
 import { computed } from 'vue'
 import { resolveSourceName } from 'src/shared/utils/source-helpers.js'
-import { getOsmMapUrl } from 'src/shared/utils/location-helpers.js'
+import { getGoogleMapsUrl } from 'src/shared/utils/location-helpers.js'
 
 const props = defineProps({ item: { type: Object, required: true } })
 defineEmits(['select'])
@@ -101,12 +101,12 @@ const displayLocation = computed(() => {
   return null
 })
 
-const osmMapUrl = computed(() => {
+const mapUrl = computed(() => {
   const loc = props.item.provider?.location
   if (!loc || typeof loc !== 'object') {
     return null
   }
-  return getOsmMapUrl(loc.latitude, loc.longitude)
+  return getGoogleMapsUrl(loc.latitude, loc.longitude)
 })
 
 const displayImageUrl = computed(() => {

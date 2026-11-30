@@ -1,12 +1,13 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { isValidCoordinate, getOsmMapUrl } from '../src/shared/utils/location-helpers.js'
+import { isValidCoordinate, getGoogleMapsUrl, getMapUrl } from '../src/shared/utils/location-helpers.js'
 
-describe('Location Helpers & Map Display Logic', () => {
+describe('Location Helpers & Google Maps Display Logic', () => {
   describe('isValidCoordinate', () => {
     it('returns true for valid finite coordinates within global boundaries', () => {
       // Larissama / Yogyakarta coordinates
       assert.equal(isValidCoordinate(-7.797068, 110.370529), true)
+      assert.equal(isValidCoordinate(-7.7577204, 113.2310934), true)
 
       // Extreme valid boundaries
       assert.equal(isValidCoordinate(90, 180), true)
@@ -14,7 +15,7 @@ describe('Location Helpers & Map Display Logic', () => {
       assert.equal(isValidCoordinate(0, 0), true)
 
       // Valid numeric string representations
-      assert.equal(isValidCoordinate('-7.797068', '110.370529'), true)
+      assert.equal(isValidCoordinate('-7.7577204', '113.2310934'), true)
       assert.equal(isValidCoordinate('0', '0'), true)
     })
 
@@ -32,11 +33,13 @@ describe('Location Helpers & Map Display Logic', () => {
       assert.equal(isValidCoordinate(90.0001, 110), false)
       assert.equal(isValidCoordinate(-90.0001, 110), false)
       assert.equal(isValidCoordinate(150, 110), false)
+      assert.equal(isValidCoordinate(-120, 110), false)
 
       // Longitude out of [-180, 180]
       assert.equal(isValidCoordinate(0, 180.0001), false)
       assert.equal(isValidCoordinate(0, -180.0001), false)
       assert.equal(isValidCoordinate(0, 200), false)
+      assert.equal(isValidCoordinate(0, -250), false)
     })
 
     it('returns false for non-numeric, non-finite, or malformed values', () => {
@@ -58,53 +61,97 @@ describe('Location Helpers & Map Display Logic', () => {
     })
   })
 
-  describe('getOsmMapUrl', () => {
-    it('generates valid OpenStreetMap URL for valid coordinates', () => {
-      const lat = -7.797068
-      const lon = 110.370529
-      const expectedUrl = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`
+  describe('getGoogleMapsUrl', () => {
+    it('generates valid Google Maps URL for valid coordinates in correct order', () => {
+      const lat = -7.7577204
+      const lon = 113.2310934
+      const expectedUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`
 
-      assert.equal(getOsmMapUrl(lat, lon), expectedUrl)
-      assert.equal(getOsmMapUrl(String(lat), String(lon)), expectedUrl)
+      const actualUrl = getGoogleMapsUrl(lat, lon)
+      assert.equal(actualUrl, expectedUrl)
+      assert.equal(
+        actualUrl,
+        'https://www.google.com/maps/search/?api=1&query=-7.7577204,113.2310934',
+      )
+      assert.equal(getGoogleMapsUrl(String(lat), String(lon)), expectedUrl)
+
+      // Generic alias verification
+      assert.equal(getMapUrl(lat, lon), expectedUrl)
+    })
+
+    it('processes positive and negative coordinates correctly', () => {
+      // Both negative
+      assert.equal(
+        getGoogleMapsUrl(-10.5, -45.2),
+        'https://www.google.com/maps/search/?api=1&query=-10.5,-45.2',
+      )
+      // Negative lat, positive lon (typical Indonesia)
+      assert.equal(
+        getGoogleMapsUrl(-7.797068, 110.370529),
+        'https://www.google.com/maps/search/?api=1&query=-7.797068,110.370529',
+      )
+      // Positive lat, negative lon
+      assert.equal(
+        getGoogleMapsUrl(40.7128, -74.006),
+        'https://www.google.com/maps/search/?api=1&query=40.7128,-74.006',
+      )
+      // Both positive
+      assert.equal(
+        getGoogleMapsUrl(35.6762, 139.6503),
+        'https://www.google.com/maps/search/?api=1&query=35.6762,139.6503',
+      )
+    })
+
+    it('ensures URL does NOT point to OpenStreetMap', () => {
+      const url = getGoogleMapsUrl(-7.7577204, 113.2310934)
+      assert.ok(url.startsWith('https://www.google.com/maps/search/?api=1&query='))
+      assert.equal(url.includes('openstreetmap.org'), false)
     })
 
     it('returns null when coordinates are null or undefined', () => {
-      assert.equal(getOsmMapUrl(null, null), null)
-      assert.equal(getOsmMapUrl(undefined, undefined), null)
-      assert.equal(getOsmMapUrl(-7.797068, null), null)
-      assert.equal(getOsmMapUrl(null, 110.370529), null)
+      assert.equal(getGoogleMapsUrl(null, null), null)
+      assert.equal(getGoogleMapsUrl(undefined, undefined), null)
+      assert.equal(getGoogleMapsUrl(-7.797068, null), null)
+      assert.equal(getGoogleMapsUrl(null, 110.370529), null)
     })
 
-    it('returns null for invalid coordinates', () => {
-      assert.equal(getOsmMapUrl(95, 110), null)
-      assert.equal(getOsmMapUrl(-7.797068, 200), null)
-      assert.equal(getOsmMapUrl('abc', 'def'), null)
-      assert.equal(getOsmMapUrl(NaN, NaN), null)
-      assert.equal(getOsmMapUrl(true, false), null)
+    it('returns null for out-of-range coordinates', () => {
+      assert.equal(getGoogleMapsUrl(95, 110), null)
+      assert.equal(getGoogleMapsUrl(-95, 110), null)
+      assert.equal(getGoogleMapsUrl(-7.797068, 200), null)
+      assert.equal(getGoogleMapsUrl(-7.797068, -200), null)
+    })
+
+    it('returns null for NaN, Infinity, and malformed values', () => {
+      assert.equal(getGoogleMapsUrl('abc', 'def'), null)
+      assert.equal(getGoogleMapsUrl(NaN, NaN), null)
+      assert.equal(getGoogleMapsUrl(Infinity, 110), null)
+      assert.equal(getGoogleMapsUrl(0, -Infinity), null)
+      assert.equal(getGoogleMapsUrl(true, false), null)
     })
   })
 
   describe('Catalog item provider.location display simulation', () => {
-    it('generates map link when item.provider.location has valid coordinates', () => {
+    it('generates Google Maps link when item.provider.location has valid coordinates', () => {
       const item = {
         name: 'Nasi Goreng Spesial',
         provider: {
           name: 'Warung Laris Manis',
           location: {
             address: 'Jl. Malioboro No. 12, Yogyakarta',
-            latitude: -7.797068,
-            longitude: 110.370529,
+            latitude: -7.7577204,
+            longitude: 113.2310934,
           },
         },
       }
 
-      const mapUrl = getOsmMapUrl(
+      const mapUrl = getGoogleMapsUrl(
         item.provider.location.latitude,
         item.provider.location.longitude,
       )
       assert.equal(
         mapUrl,
-        'https://www.openstreetmap.org/?mlat=-7.797068&mlon=110.370529#map=16/-7.797068/110.370529',
+        'https://www.google.com/maps/search/?api=1&query=-7.7577204,113.2310934',
       )
     })
 
@@ -121,7 +168,7 @@ describe('Location Helpers & Map Display Logic', () => {
         },
       }
 
-      const mapUrl = getOsmMapUrl(
+      const mapUrl = getGoogleMapsUrl(
         item.provider.location.latitude,
         item.provider.location.longitude,
       )
@@ -136,7 +183,7 @@ describe('Location Helpers & Map Display Logic', () => {
         },
       }
 
-      const mapUrl1 = getOsmMapUrl(
+      const mapUrl1 = getGoogleMapsUrl(
         itemWithoutLocation.provider.location?.latitude,
         itemWithoutLocation.provider.location?.longitude,
       )
@@ -145,7 +192,7 @@ describe('Location Helpers & Map Display Logic', () => {
       const itemWithoutProvider = {
         name: 'Item Mandiri',
       }
-      const mapUrl2 = getOsmMapUrl(
+      const mapUrl2 = getGoogleMapsUrl(
         itemWithoutProvider.provider?.location?.latitude,
         itemWithoutProvider.provider?.location?.longitude,
       )
@@ -165,7 +212,7 @@ describe('Location Helpers & Map Display Logic', () => {
         },
       }
 
-      const mapUrl = getOsmMapUrl(
+      const mapUrl = getGoogleMapsUrl(
         item.provider.location.latitude,
         item.provider.location.longitude,
       )

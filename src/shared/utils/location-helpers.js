@@ -1,5 +1,5 @@
 /**
- * Utility functions for validating coordinates and generating OpenStreetMap URLs.
+ * Utility functions for validating coordinates and generating Google Maps URLs.
  */
 
 /**
@@ -51,18 +51,23 @@ export function isValidCoordinate(latitude, longitude) {
 }
 
 /**
- * Generates an OpenStreetMap URL for the given coordinates, or null if invalid.
- * Format: https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}
+ * Generates a Google Maps URL for the given coordinates, or null if invalid.
+ * Format: https://www.google.com/maps/search/?api=1&query=${lat},${lon}
  *
  * @param {any} latitude
  * @param {any} longitude
  * @returns {string|null}
  */
-export function getOsmMapUrl(latitude, longitude) {
+export function getGoogleMapsUrl(latitude, longitude) {
   if (!isValidCoordinate(latitude, longitude)) {
     return null
   }
   const lat = Number(latitude)
   const lon = Number(longitude)
-  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`
 }
+
+/**
+ * Generic alias for map URL generator.
+ */
+export const getMapUrl = getGoogleMapsUrl

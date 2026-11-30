@@ -97,15 +97,15 @@
               </div>
             </div>
 
-            <div v-if="displayLocation || displayContact || osmMapUrl" class="dialog-card__provider-details">
+            <div v-if="displayLocation || displayContact || mapUrl" class="dialog-card__provider-details">
               <div v-if="displayLocation" class="dialog-card__provider-row">
                 <q-icon name="place" size="1.1rem" aria-hidden="true" />
                 <span>{{ displayLocation }}</span>
               </div>
-              <div v-if="osmMapUrl" class="dialog-card__provider-row dialog-card__provider-row--map">
+              <div v-if="mapUrl" class="dialog-card__provider-row dialog-card__provider-row--map">
                 <q-icon name="explore" size="1.1rem" aria-hidden="true" />
                 <a
-                  :href="osmMapUrl"
+                  :href="mapUrl"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="dialog-card__map-link"
@@ -175,7 +175,7 @@ import { computed } from 'vue'
 import DynamicAttributeRenderer from 'src/modules/beranda/components/DynamicAttributeRenderer.vue'
 import { resolveSourceName } from 'src/shared/utils/source-helpers.js'
 import { isEmptyAttributeValue } from 'src/shared/utils/attribute-helpers.js'
-import { getOsmMapUrl } from 'src/shared/utils/location-helpers.js'
+import { getGoogleMapsUrl } from 'src/shared/utils/location-helpers.js'
 
 defineOptions({ name: 'ProductDetailDialog' })
 
@@ -270,12 +270,12 @@ const displayLocation = computed(() => {
   return null
 })
 
-const osmMapUrl = computed(() => {
+const mapUrl = computed(() => {
   const loc = props.item?.provider?.location
   if (!loc || typeof loc !== 'object') {
     return null
   }
-  return getOsmMapUrl(loc.latitude, loc.longitude)
+  return getGoogleMapsUrl(loc.latitude, loc.longitude)
 })
 
 const displayContact = computed(() => {
