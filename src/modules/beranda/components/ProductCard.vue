@@ -48,8 +48,20 @@
         </div>
       </div>
       <div class="product-card__meta">
-        <span v-if="displayLocation">
-          <q-icon name="place" aria-hidden="true" /> {{ displayLocation }}
+        <span v-if="displayLocation || osmMapUrl" class="product-card__location-wrap">
+          <q-icon name="place" aria-hidden="true" />
+          <span v-if="displayLocation">{{ displayLocation }}</span>
+          <a
+            v-if="osmMapUrl"
+            :href="osmMapUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="product-card__map-link"
+            aria-label="Buka di Peta (OpenStreetMap)"
+            @click.stop
+          >
+            (Peta)
+          </a>
         </span>
         <span v-else></span>
         <strong>{{ displayMetaRight }}</strong>
@@ -62,6 +74,7 @@
 <script setup>
 import { computed } from 'vue'
 import { resolveSourceName } from 'src/shared/utils/source-helpers.js'
+import { getOsmMapUrl } from 'src/shared/utils/location-helpers.js'
 
 const props = defineProps({ item: { type: Object, required: true } })
 defineEmits(['select'])
@@ -86,6 +99,14 @@ const displayLocation = computed(() => {
     return props.item.location
   }
   return null
+})
+
+const osmMapUrl = computed(() => {
+  const loc = props.item.provider?.location
+  if (!loc || typeof loc !== 'object') {
+    return null
+  }
+  return getOsmMapUrl(loc.latitude, loc.longitude)
 })
 
 const displayImageUrl = computed(() => {
@@ -258,6 +279,24 @@ const displayBadge = computed(() => {
 .product-card__meta span {
   gap: 0.25rem;
   color: var(--temuka-muted);
+}
+
+.product-card__location-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.product-card__map-link {
+  color: var(--temuka-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: var(--temuka-accent, #0b453e);
+  }
 }
 
 .product-card__meta strong {
